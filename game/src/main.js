@@ -400,7 +400,7 @@ function drawCard(c,x,y,w,h,rot,hot){
   og.addColorStop(0,'#fff6d8'); og.addColorStop(1,'#c98a1e');
   ctx.fillStyle=og; ctx.beginPath(); ctx.arc(-w/2+20,-h/2+20,17,0,7); ctx.fill();
   txt(String(c.cost),-w/2+20,-h/2+21,22,'#3a2400','center');
-  txt(c.kind,w/2-14,-h/2+20,13,cols[c.kind],'right');
+  txt(c.kind,w/2-10,-h/2+20,11,cols[c.kind],'right');
   // art: planet
   const p=PLANETS[Math.max(0,c.planet)];
   const ag=ctx.createRadialGradient(0,-h*0.16,4,0,-h*0.16,w*0.42);
@@ -411,7 +411,7 @@ function drawCard(c,x,y,w,h,rot,hot){
   ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(0,-h*0.16,30,0,7); ctx.fill();
   ctx.strokeStyle='rgba(255,210,77,0.85)'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(0,-h*0.16,52,15,-0.35,0,7); ctx.stroke();
-  txt(c.n.toUpperCase(),0,-h/2+36,hot?17:14,'#ffe98a','center');
+  txt(c.n.toUpperCase(),0,-h/2+36,hot?16:13,'#ffe98a','center');
   // text wrapped
   ctx.fillStyle='#e8e2ff'; ctx.font=`700 ${hot?17:15}px Georgia, serif`; ctx.textAlign='center';
   const words=c.txt.split(' '); let line='',ly=h*0.16;
@@ -462,7 +462,7 @@ function footer(){ ctx.fillStyle='rgba(8,6,26,0.94)'; ctx.fillRect(0,H-30,W,30);
 function foePos(f,i){
   if(f.boss) return [728,372,1.18];
   if(f.kind==='acolyte') return [562,408,0.74];
-  if(f.kind==='hound') return [848,428,0.66];
+  if(f.kind==='hound') return [830,410,0.66];
   return [600+i*185,398,0.95];
 }
 function drawCombat(){
@@ -477,19 +477,35 @@ function drawCombat(){
     ctx.strokeStyle='#ff5d7a'; ctx.lineWidth=2.5; rr(640,72,190,46,23); ctx.stroke();
     txt(`⚔ INTENT ${lead.intent}`,735,95,24,'#ffffff','center'); }
   drawOrrery(425,352,318,1.05);
+  // B06 bedah: pale wash across the lower arena so the thumbnail pops bright
+  const wash=ctx.createLinearGradient(0,420,0,772);
+  wash.addColorStop(0,'rgba(255,246,220,0)');
+  wash.addColorStop(0.35,'rgba(255,246,220,0.55)');
+  wash.addColorStop(1,'rgba(255,240,205,0.94)');
+  ctx.fillStyle=wash; ctx.fillRect(0,420,912,352);
+  ctx.fillStyle='rgba(255,250,232,0.5)';
+  ctx.beginPath(); ctx.ellipse(450,560,470,120,0,0,7); ctx.fill();
+  // B06 bedah: giant exact-math crisis formula on a pale banner, fully uncovered
+  if(lead){ const ac=alignedCount();
+    ctx.fillStyle='#fff6dc'; rr(16,156,572,96,14); ctx.fill();
+    ctx.strokeStyle='#c98a1e'; ctx.lineWidth=3; rr(16,156,572,96,14); ctx.stroke();
+    txt(`${lead.intent} INCOMING  >  ${G.hp} HP`,302,190,44,'#8f1030','center',900);
+    txt(ac===9?'ALIGN 9/9 = DAMAGE x2':`ALIGN ${ac}/9  →  9/9 = DAMAGE x2`,302,230,29,'#241a4d','center',900); }
   // hero
   drawFigure(122,408,0.88,'#4dc3ff',false);
+  ctx.fillStyle='rgba(8,6,26,0.88)'; rr(6,499,232,26,13); ctx.fill();
   txt('YOU · THE STARFORGER',122,512,16,'#bfe9ff','center');
   hpBar(42,526,160,G.hp,G.maxhp,'#ff5d7a');
   // foes (boss flanked by two companions)
   [...G.foes.keys()].sort((a,b)=>(G.foes[a].boss?1:0)-(G.foes[b].boss?1:0)).forEach(i=>{ const f=G.foes[i]; const [fx,fy,s]=foePos(f,i);
     if(f.hp>0){ drawFigure(fx,fy,s,f.c,!!f.boss,f.kind);
-      const bw=f.boss?176:124;
+      const bw=f.boss?176:f.kind==='hound'?112:124;
       const ly=fy+112*s-(f.boss?0:22);
-      ctx.fillStyle='rgba(8,6,26,0.88)'; rr(fx-bw/2-6,ly-13,bw+12,26,13); ctx.fill();
-      ctx.strokeStyle=f.c; ctx.lineWidth=1.6; rr(fx-bw/2-6,ly-13,bw+12,26,13); ctx.stroke();
-      txt(f.n,fx,ly,f.boss?18:15,'#ffffff','center');
-      hpBar(fx-bw/2,ly+16,bw,Math.max(0,f.hp),f.maxhp,'#ff4d6d');
+      const lx=f.kind==='hound'?fx+18:fx;
+      ctx.fillStyle='rgba(8,6,26,0.88)'; rr(lx-bw/2-6,ly-13,bw+12,26,13); ctx.fill();
+      ctx.strokeStyle=f.c; ctx.lineWidth=1.6; rr(lx-bw/2-6,ly-13,bw+12,26,13); ctx.stroke();
+      txt(f.n,lx,ly,f.boss?18:15,'#ffffff','center');
+      hpBar(lx-bw/2,ly+16,bw,Math.max(0,f.hp),f.maxhp,'#ff4d6d');
       const iw=f.boss?150:104;
       ctx.fillStyle='#8f1030'; rr(fx-iw/2,fy-200*s,iw,36,18); ctx.fill();
       ctx.strokeStyle='#ff5d7a'; ctx.lineWidth=2; rr(fx-iw/2,fy-200*s,iw,36,18); ctx.stroke();
@@ -499,18 +515,24 @@ function drawCombat(){
       if(G.target===i){ ctx.strokeStyle='#ffe98a'; ctx.lineWidth=2.4;
         ctx.beginPath(); ctx.ellipse(fx,fy+96*s,72*s,15*s,0,0,7); ctx.stroke(); }
     } else txt('✦ SHATTERED ✦',fx,fy,17,'#9aa7d9','center'); });
-  if(G.msg) txt(G.msg,24,154,16,'#4dffd2');
-  // hand
+  // companion labels redrawn on top so the Warden robe never clips them
+  G.foes.forEach((f,i)=>{ if(f.kind!=='hound'||f.hp<=0) return; const [fx,fy,s]=foePos(f,i);
+    const ly=fy+112*s-22, lx=fx+18;
+    ctx.fillStyle='rgba(8,6,26,0.92)'; rr(lx-62,ly-13,124,26,13); ctx.fill();
+    ctx.strokeStyle=f.c; ctx.lineWidth=1.6; rr(lx-62,ly-13,124,26,13); ctx.stroke();
+    txt(f.n,lx,ly,15,'#ffffff','center');
+    hpBar(lx-56,ly+16,112,Math.max(0,f.hp),f.maxhp,'#ff4d6d'); });
+  // hand — spaced so no card label is covered by its neighbour
   const n=G.hand.length;
   G.hand.forEach((c,i)=>{ const t=n===1?0:(i/(n-1)-0.5);
     const hot=i===Math.floor(n/2);
-    drawCard(c,450+t*610,hot?650:670,hot?196:168,hot?248:212,t*0.13,hot);
-    txt(String(i+1),450+t*610,(hot?650:670)+(hot?138:120),15,'#9aa7d9','center'); });
-  // end turn
-  ctx.fillStyle='#8f1030'; rr(762,548,140,52,14); ctx.fill();
-  ctx.strokeStyle='#ffd24d'; ctx.lineWidth=2.5; rr(762,548,140,52,14); ctx.stroke();
-  txt('END TURN ⏎',832,574,19,'#ffffff','center');
-  rightPanel(); footer();
+    drawCard(c,450+t*688,hot?652:668,hot?176:150,hot?232:196,t*0.07,hot); });
+  rightPanel();
+  // end turn lives in the right panel — never overlaps the hand
+  ctx.fillStyle='#8f1030'; rr(940,648,296,56,14); ctx.fill();
+  ctx.strokeStyle='#ffd24d'; ctx.lineWidth=2.5; rr(940,648,296,56,14); ctx.stroke();
+  txt('END TURN ⏎',1088,676,24,'#ffffff','center');
+  footer();
   if(G.flash>0){ ctx.fillStyle=`rgba(255,233,138,${G.flash*0.35})`; ctx.fillRect(0,0,W,H); G.flash-=0.02; }
 }
 function drawMap(){
@@ -582,12 +604,12 @@ cv.addEventListener('click',e=>{ const p=pos(e);
     const node=row.find(nd=>Math.hypot(p.x-nd.x,p.y-nd.y)<40);
     if(node) enterNode(node); }
   else if(G.mode==='combat'){
-    if(p.x>762&&p.x<902&&p.y>548&&p.y<600){ endTurn(); return; }
+    if(p.x>940&&p.x<1236&&p.y>648&&p.y<704){ endTurn(); return; }
     const foe=G.foes.findIndex((f,i)=>{ const [fx,fy]=foePos(f,i); return f.hp>0&&Math.abs(p.x-fx)<88&&Math.abs(p.y-fy)<150; });
     if(foe>=0){ G.target=foe; return; }
     const n=G.hand.length;
     for(let i=0;i<n;i++){ const t=n===1?0:(i/(n-1)-0.5), hot=i===Math.floor(n/2);
-      if(Math.abs(p.x-(450+t*610))<(hot?98:84)&&Math.abs(p.y-(hot?650:670))<(hot?124:106)){ playCard(i); return; } } }
+      if(Math.abs(p.x-(450+t*688))<(hot?88:75)&&Math.abs(p.y-(hot?652:668))<(hot?116:98)){ playCard(i); return; } } }
   else if(G.mode==='draft'){ for(let i=0;i<3;i++)
     if(Math.abs(p.x-(240+i*210))<95&&Math.abs(p.y-470)<131){ G.deck.push(G.draft[i]); afterNode(); return; } }
   else if(G.mode==='shop'){ for(let i=0;i<G.shop.length;i++)
