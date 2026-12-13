@@ -152,14 +152,16 @@ function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,
   ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function txt(s,x,y,size,color,align='left',weight=800){ ctx.fillStyle=color; ctx.font=`${weight} ${size}px Georgia, 'Times New Roman', serif`;
   ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillText(s,x,y); }
-function stars(){ ctx.fillStyle='#070612'; ctx.fillRect(0,0,W,H);
+function stars(){ const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#fff8e2'); bg.addColorStop(0.55,'#fdf0cd'); bg.addColorStop(1,'#f7e3b2');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
   let s=42; const r=()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
   for(let i=0;i<260;i++){ const x=r()*W,y=r()*H,rad=r()*1.8+0.4;
-    ctx.globalAlpha=0.25+r()*0.75; ctx.fillStyle=r()>0.85?'#ffd98a':'#cfd8ff';
+    ctx.globalAlpha=0.25+r()*0.75; ctx.fillStyle=r()>0.85?'#c98a1e':'#8a7bd8';
     ctx.beginPath(); ctx.arc(x,y,rad,0,7); ctx.fill(); }
   ctx.globalAlpha=1;
   const g=ctx.createRadialGradient(450,360,60,450,360,620);
-  g.addColorStop(0,'rgba(88,60,180,0.35)'); g.addColorStop(0.55,'rgba(40,24,90,0.18)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  g.addColorStop(0,'rgba(255,210,77,0.30)'); g.addColorStop(0.55,'rgba(255,180,120,0.14)'); g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
 function filigree(x,y,w,h){ ctx.strokeStyle='rgba(255,210,77,0.55)'; ctx.lineWidth=1.5; rr(x,y,w,h,10); ctx.stroke();
   ctx.strokeStyle='rgba(255,210,77,0.25)'; rr(x+5,y+5,w-10,h-10,7); ctx.stroke();
@@ -174,15 +176,15 @@ function drawOrrery(cx,cy,R,scale=1){
   ctx.fillStyle=grd; ctx.fillRect(-7,-R-34,14,2*R+68);
   // rings
   for(let i=0;i<9;i++){ const rad=R*(0.24+i*0.095);
-    ctx.strokeStyle=i%2?'rgba(255,210,77,0.5)':'rgba(190,160,255,0.45)'; ctx.lineWidth=i%3===0?2.4:1.3;
+    ctx.strokeStyle=i%2?'rgba(169,106,10,0.55)':'rgba(109,76,190,0.5)'; ctx.lineWidth=i%3===0?2.4:1.3;
     ctx.beginPath(); ctx.ellipse(0,0,rad,rad*0.62,0,0,7); ctx.stroke();
     // tick marks
     for(let t=0;t<8;t++){ const a=t/8*Math.PI*2-Math.PI/2;
-      ctx.fillStyle='rgba(255,230,160,0.7)';
+      ctx.fillStyle='rgba(169,106,10,0.75)';
       ctx.beginPath(); ctx.arc(Math.cos(a)*rad,Math.sin(a)*rad*0.62,1.8,0,7); ctx.fill(); } }
   // dense astrolabe dressing: outer arcs, gears, moons, comets, shards
   for(let i=0;i<3;i++){ const rad=R*(1.02+i*0.07);
-    ctx.strokeStyle=`rgba(255,210,77,${0.35-i*0.08})`; ctx.lineWidth=2-i*0.4;
+    ctx.strokeStyle=`rgba(169,106,10,${0.45-i*0.08})`; ctx.lineWidth=2-i*0.4;
     ctx.beginPath(); ctx.ellipse(0,0,rad,rad*0.62,0,Math.PI*(0.08+i*0.3),Math.PI*(1.15+i*0.3)); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0,0,rad,rad*0.62,0,Math.PI*(1.25+i*0.3),Math.PI*(2.05+i*0.3)); ctx.stroke(); }
   const gear=(gx,gy,gr,teeth,col)=>{ ctx.save(); ctx.translate(gx,gy);
@@ -194,18 +196,18 @@ function drawOrrery(cx,cy,R,scale=1){
       ctx.lineTo(Math.cos(a)*(gr+7),Math.sin(a)*(gr+7)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*gr*0.45,Math.sin(a)*gr*0.45); ctx.stroke(); }
     ctx.fillStyle='#ffe98a'; ctx.beginPath(); ctx.arc(0,0,3.5,0,7); ctx.fill(); ctx.restore(); };
-  gear(-R*0.78,-R*0.52,26,12,'rgba(255,210,77,0.75)');
+  gear(-R*0.78,-R*0.52,26,12,'rgba(169,106,10,0.8)');
   gear(R*0.82,-R*0.40,20,10,'rgba(185,140,255,0.75)');
   gear(-R*0.66,R*0.55,18,10,'rgba(77,195,255,0.7)');
-  gear(R*0.70,R*0.58,24,12,'rgba(255,210,77,0.65)');
+  gear(R*0.70,R*0.58,24,12,'rgba(169,106,10,0.7)');
   // small moons + comet trails + constellation lines
   let ms=97; const mr=()=>{ ms=(ms*1664525+1013904223)>>>0; return ms/4294967296; };
   const pts=[];
   for(let i=0;i<46;i++){ const a=mr()*Math.PI*2, rad=R*(0.3+mr()*0.85);
     const mx=Math.cos(a)*rad, my=Math.sin(a)*rad*0.62; pts.push([mx,my]);
-    ctx.globalAlpha=0.5+mr()*0.5; ctx.fillStyle=mr()>0.7?'#ffe98a':'#cfd8ff';
+    ctx.globalAlpha=0.5+mr()*0.5; ctx.fillStyle=mr()>0.7?'#c98a1e':'#7a68c9';
     ctx.beginPath(); ctx.arc(mx,my,1.4+mr()*2.6,0,7); ctx.fill(); }
-  ctx.globalAlpha=1; ctx.strokeStyle='rgba(160,180,255,0.35)'; ctx.lineWidth=1;
+  ctx.globalAlpha=1; ctx.strokeStyle='rgba(109,76,190,0.35)'; ctx.lineWidth=1;
   for(let i=0;i<pts.length-4;i+=4){ ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]);
     ctx.lineTo(pts[i+2][0],pts[i+2][1]); ctx.lineTo(pts[i+4][0],pts[i+4][1]); ctx.stroke(); }
   for(const [cx2,cy2,ang,col] of [[-R*0.9,-R*0.15,0.5,'#4dffd2'],[R*0.55,-R*0.72,2.6,'#ff8fa5'],[-R*0.35,R*0.78,-0.4,'#ffd24d']]){
@@ -218,11 +220,11 @@ function drawOrrery(cx,cy,R,scale=1){
   for(let i=0;i<14;i++){ const a=i/14*Math.PI*2+0.2, rad=R*(0.88+(i%3)*0.09);
     const sx=Math.cos(a)*rad, sy=Math.sin(a)*rad*0.62;
     ctx.save(); ctx.translate(sx,sy); ctx.rotate(a+Math.PI/2);
-    ctx.fillStyle=i%2?'rgba(255,210,77,0.85)':'rgba(185,140,255,0.85)';
+    ctx.fillStyle=i%2?'rgba(201,138,30,0.9)':'rgba(124,84,214,0.9)';
     ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(5,6); ctx.lineTo(-5,6); ctx.closePath(); ctx.fill(); ctx.restore(); }
   // alignment beams from sun to aligned planets
   for(let i=0;i<9;i++){ if(G.planets[i]!==0) continue; const rad=R*(0.24+i*0.095);
-    ctx.strokeStyle='rgba(255,233,138,0.55)'; ctx.lineWidth=2;
+    ctx.strokeStyle='rgba(201,138,30,0.65)'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-rad*0.62); ctx.stroke(); }
   // central sun-forge
   const sun=ctx.createRadialGradient(0,0,2,0,0,46*scale);
@@ -391,10 +393,10 @@ function drawCard(c,x,y,w,h,rot,hot){
   const cols={ATK:'#ff4d6d',DEF:'#4dc3ff',SKL:'#b98cff'};
   ctx.shadowColor=hot?'rgba(255,210,77,0.9)':'rgba(0,0,0,0.6)'; ctx.shadowBlur=hot?26:12;
   const g=ctx.createLinearGradient(0,-h/2,0,h/2);
-  g.addColorStop(0,'#2a1e5e'); g.addColorStop(0.55,'#1a1240'); g.addColorStop(1,'#0e0a28');
+  g.addColorStop(0,'#fffaf0'); g.addColorStop(0.55,'#fdf0cd'); g.addColorStop(1,'#f3ddab');
   ctx.fillStyle=g; rr(-w/2,-h/2,w,h,14); ctx.fill(); ctx.shadowBlur=0;
   ctx.strokeStyle=hot?'#ffd24d':cols[c.kind]; ctx.lineWidth=hot?4:2.6; rr(-w/2,-h/2,w,h,14); ctx.stroke();
-  ctx.strokeStyle='rgba(255,210,77,0.4)'; ctx.lineWidth=1.2; rr(-w/2+6,-h/2+6,w-12,h-12,10); ctx.stroke();
+  ctx.strokeStyle='rgba(169,106,10,0.45)'; ctx.lineWidth=1.2; rr(-w/2+6,-h/2+6,w-12,h-12,10); ctx.stroke();
   // cost orb
   const og=ctx.createRadialGradient(-w/2+16,-h/2+14,1,-w/2+20,-h/2+20,20);
   og.addColorStop(0,'#fff6d8'); og.addColorStop(1,'#c98a1e');
@@ -411,53 +413,60 @@ function drawCard(c,x,y,w,h,rot,hot){
   ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(0,-h*0.16,30,0,7); ctx.fill();
   ctx.strokeStyle='rgba(255,210,77,0.85)'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(0,-h*0.16,52,15,-0.35,0,7); ctx.stroke();
-  txt(c.n.toUpperCase(),0,-h/2+36,hot?16:13,'#ffe98a','center');
+  txt(c.n.toUpperCase(),0,-h/2+36,hot?16:13,'#241a4d','center');
   // text wrapped
-  ctx.fillStyle='#e8e2ff'; ctx.font=`700 ${hot?17:15}px Georgia, serif`; ctx.textAlign='center';
+  ctx.fillStyle='#33245e'; ctx.font=`700 ${hot?17:15}px Georgia, serif`; ctx.textAlign='center';
   const words=c.txt.split(' '); let line='',ly=h*0.16;
   for(const wd of words){ if((line+' '+wd).length>18){ ctx.fillText(line,0,ly); ly+=21; line=wd; } else line=line?line+' '+wd:wd; }
   ctx.fillText(line,0,ly);
-  txt(p.n,0,h/2-18,13,p.c,'center');
+  txt(p.n,0,h/2-18,13,'#5b3ea8','center');
   ctx.restore();
 }
 function hud(){
-  ctx.fillStyle='rgba(8,6,26,0.92)'; ctx.fillRect(0,0,W,56);
+  ctx.fillStyle='rgba(255,248,226,0.96)'; ctx.fillRect(0,0,W,56);
   ctx.fillStyle='#ffd24d'; ctx.fillRect(0,56,W,3);
-  txt('STARFORGE ORRERY',18,28,25,'#ffd24d');
-  const items=[['HP',`${G.hp}/${G.maxhp}`,'#ff5d7a'],['ENERGY',`${G.energy}/3`,'#ffe98a'],
-    ['BLOCK',String(G.block),'#4dc3ff'],['GOLD',String(G.gold),'#ffd24d'],
-    ['ORBIT',`${G.orbit}/9`,'#b98cff'],['DECK',`${G.deck.length}/48`,'#ffffff'],
-    ['DRAW',String(G.drawPile.length),'#cfd8ff'],['DISCARD',String(G.discard.length),'#cfd8ff']];
+  txt('STARFORGE ORRERY',18,28,25,'#7a4a00');
+  const items=[['HP',`${G.hp}/${G.maxhp}`,'#ff5d7a'],['ENERGY',`${G.energy}/3`,'#a96a0a'],
+    ['BLOCK',String(G.block),'#0b6fa8'],['GOLD',String(G.gold),'#a96a0a'],
+    ['ORBIT',`${G.orbit}/9`,'#6d4cbe'],['DECK',`${G.deck.length}/48`,'#241a4d'],
+    ['DRAW',String(G.drawPile.length),'#241a4d'],['DISCARD',String(G.discard.length),'#241a4d']];
   let x=330;
-  for(const [k,v,c] of items){ txt(k,x,16,12,'#9aa7d9'); txt(v,x,40,25,c); x+=118; }
+  for(const [k,v,c] of items){ txt(k,x,16,12,'#6b5a8f'); txt(v,x,40,25,c); x+=118; }
 }
 function rightPanel(){
   const x=912,y=72,w=352,h=668;
-  ctx.fillStyle='rgba(12,9,38,0.88)'; rr(x,y,w,h,14); ctx.fill(); filigree(x,y,w,h);
+  const pg=ctx.createLinearGradient(0,y,0,y+h);
+  pg.addColorStop(0,'#fffaf0'); pg.addColorStop(1,'#f6e2b4');
+  ctx.fillStyle=pg; rr(x,y,w,h,14); ctx.fill(); filigree(x,y,w,h);
   const ac=alignedCount();
-  txt('ALIGNMENT',x+w/2,y+30,21,'#ffd24d','center');
-  txt(`${ac} / 9 PLANETS IN LINE`,x+w/2,y+62,27,ac===9?'#4dffd2':'#ffffff','center');
-  // meter segments
-  for(let i=0;i<9;i++){ const sx=x+26+i*34;
-    ctx.fillStyle=i<ac?PLANETS[i].c:'rgba(255,255,255,0.14)';
-    rr(sx,y+84,28,16,5); ctx.fill();
-    if(i<ac){ ctx.strokeStyle='#ffe98a'; ctx.lineWidth=1.6; rr(sx,y+84,28,16,5); ctx.stroke(); } }
-  txt(ac===9?'DECK REWRITTEN — DAMAGE x2':`${9-ac} MORE TO REWRITE THE DECK`,x+w/2,y+122,15,ac===9?'#4dffd2':'#ffb3c2','center');
-  // planet list
-  txt('THE NINE PLANETS',x+24,y+156,16,'#ffd24d');
-  PLANETS.forEach((p,i)=>{ const py=y+182+i*27;
-    ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(x+36,py,8,0,7); ctx.fill();
-    txt(p.n,x+54,py,15,'#e8e2ff');
-    const steps=(8-G.planets[i])%8;
-    txt(G.planets[i]===0?'ALIGNED':`${steps} step${steps>1?'s':''} out`,x+w-24,py,15,G.planets[i]===0?'#4dffd2':'#9aa7d9','right'); });
-  const ry=y+182+9*27+16;
-  txt(`RELICS ${G.relics.length}/8`,x+24,ry,16,'#ffd24d');
-  G.relics.slice(0,4).forEach((r,i)=>{ txt('◆ '+r[0],x+24,ry+26+i*24,15,'#e8e2ff'); });
-  txt(`Alignments forged: ${G.aligns} · Kills: ${G.kills}`,x+24,y+h-24,14,'#9aa7d9');
+  txt('ALIGNMENT',x+w/2,y+34,22,'#7a4a00','center');
+  // giant badge: the 8/9 reads at thumbnail size
+  ctx.fillStyle=ac===9?'#0b7a5c':'#8f1030';
+  ctx.beginPath(); ctx.arc(x+w/2,y+128,74,0,7); ctx.fill();
+  ctx.strokeStyle='#c98a1e'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(x+w/2,y+128,74,0,7); ctx.stroke();
+  ctx.strokeStyle='rgba(255,246,220,0.85)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(x+w/2,y+128,63,0,7); ctx.stroke();
+  txt(`${ac}/9`,x+w/2,y+112,60,'#fff6dc','center',900);
+  txt('PLANETS IN LINE',x+w/2,y+158,15,'#fff6dc','center',900);
+  // one strip of 9 big planet dots; the unaligned one is hollow + named
+  for(let i=0;i<9;i++){ const dx=x+42+i*34, dy=y+238;
+    if(G.planets[i]===0){ ctx.fillStyle=PLANETS[i].c; ctx.beginPath(); ctx.arc(dx,dy,15,0,7); ctx.fill();
+      ctx.strokeStyle='#a96a0a'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(dx,dy,15,0,7); ctx.stroke();
+      txt('✓',dx,dy+1,16,'#241a4d','center',900); }
+    else { ctx.fillStyle='#fffaf0'; ctx.beginPath(); ctx.arc(dx,dy,15,0,7); ctx.fill();
+      ctx.strokeStyle='#8f1030'; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(dx,dy,15,0,7); ctx.stroke();
+      txt('!',dx,dy+1,20,'#8f1030','center',900); } }
+  txt(ac===9?'DECK REWRITTEN — DAMAGE x2':`${9-ac} MORE TO REWRITE THE DECK`,x+w/2,y+282,19,ac===9?'#0b7a5c':'#8f1030','center',900);
+  const out=PLANETS.find((p,i)=>G.planets[i]!==0);
+  if(out) txt(`${out.n} IS ${((8-G.planets[PLANETS.indexOf(out)])%8)} STEPS OUT`,x+w/2,y+312,17,'#6d4cbe','center',900);
+  const ry=y+352;
+  txt(`RELICS ${G.relics.length}/8`,x+28,ry,19,'#7a4a00');
+  G.relics.slice(0,4).forEach((r,i)=>{ txt('◆ '+r[0],x+28,ry+34+i*30,18,'#33245e'); });
+  txt(`Alignments forged: ${G.aligns} · Kills: ${G.kills}`,x+28,y+h-24,15,'#6b5a8f');
 }
-function footer(){ ctx.fillStyle='rgba(8,6,26,0.94)'; ctx.fillRect(0,H-30,W,30);
+function footer(){ ctx.fillStyle='rgba(255,248,226,0.96)'; ctx.fillRect(0,H-30,W,30);
   txt('9 PLANETS · 48 STAR CARDS · EVERY CARD ROTATES A PLANET · ALIGN ALL 9 TO REWRITE THE DECK',
-      W/2,H-15,15,'#cfd8ff','center'); }
+      W/2,H-15,15,'#33245e','center'); }
 
 function foePos(f,i){
   if(f.boss) return [728,372,1.18];
@@ -470,21 +479,14 @@ function drawCombat(){
   const boss=G.foes.find(f=>f.boss);
   const lead=G.foes.filter(f=>f.hp>0).sort((a,b)=>b.intent-a.intent)[0];
   // headline crisis
-  if(lead){ txt(boss?'THE WARDEN COLLECTS IN 1 TURN!':'THE ORBITS TURN AGAINST YOU!',24,92,30,'#ffe98a');
-    txt(`INTENT ${lead.intent} vs YOUR ${G.hp} HP — ALIGN OR DIE`,24,126,22,'#ff8fa5');
+  if(lead){ txt(boss?'THE WARDEN COLLECTS IN 1 TURN!':'THE ORBITS TURN AGAINST YOU!',24,92,30,'#5e2400');
+    txt(`INTENT ${lead.intent} vs YOUR ${G.hp} HP — ALIGN OR DIE`,24,126,22,'#8f1030');
     // intent badge
     ctx.fillStyle='#8f1030'; rr(640,72,190,46,23); ctx.fill();
     ctx.strokeStyle='#ff5d7a'; ctx.lineWidth=2.5; rr(640,72,190,46,23); ctx.stroke();
     txt(`⚔ INTENT ${lead.intent}`,735,95,24,'#ffffff','center'); }
   drawOrrery(425,352,318,1.05);
-  // B06 bedah: pale wash across the lower arena so the thumbnail pops bright
-  const wash=ctx.createLinearGradient(0,420,0,772);
-  wash.addColorStop(0,'rgba(255,246,220,0)');
-  wash.addColorStop(0.35,'rgba(255,246,220,0.55)');
-  wash.addColorStop(1,'rgba(255,240,205,0.94)');
-  ctx.fillStyle=wash; ctx.fillRect(0,420,912,352);
-  ctx.fillStyle='rgba(255,250,232,0.5)';
-  ctx.beginPath(); ctx.ellipse(450,560,470,120,0,0,7); ctx.fill();
+  // pale cream arena throughout (stars() bg) — no thin wash needed
   // B06 bedah: giant exact-math crisis formula on a pale banner, fully uncovered
   if(lead){ const ac=alignedCount();
     ctx.fillStyle='#fff6dc'; rr(16,156,572,96,14); ctx.fill();
@@ -500,8 +502,8 @@ function drawCombat(){
   [...G.foes.keys()].sort((a,b)=>(G.foes[a].boss?1:0)-(G.foes[b].boss?1:0)).forEach(i=>{ const f=G.foes[i]; const [fx,fy,s]=foePos(f,i);
     if(f.hp>0){ drawFigure(fx,fy,s,f.c,!!f.boss,f.kind);
       const bw=f.boss?176:f.kind==='hound'?112:124;
-      const ly=fy+112*s-(f.boss?0:22);
-      const lx=f.kind==='hound'?fx+18:fx;
+      const ly=f.boss?518:f.kind==='hound'?448:462;
+      const lx=f.boss?696:f.kind==='hound'?846:fx;
       ctx.fillStyle='rgba(8,6,26,0.88)'; rr(lx-bw/2-6,ly-13,bw+12,26,13); ctx.fill();
       ctx.strokeStyle=f.c; ctx.lineWidth=1.6; rr(lx-bw/2-6,ly-13,bw+12,26,13); ctx.stroke();
       txt(f.n,lx,ly,f.boss?18:15,'#ffffff','center');
@@ -517,7 +519,7 @@ function drawCombat(){
     } else txt('✦ SHATTERED ✦',fx,fy,17,'#9aa7d9','center'); });
   // companion labels redrawn on top so the Warden robe never clips them
   G.foes.forEach((f,i)=>{ if(f.kind!=='hound'||f.hp<=0) return; const [fx,fy,s]=foePos(f,i);
-    const ly=fy+112*s-22, lx=fx+18;
+    const ly=448, lx=846;
     ctx.fillStyle='rgba(8,6,26,0.92)'; rr(lx-62,ly-13,124,26,13); ctx.fill();
     ctx.strokeStyle=f.c; ctx.lineWidth=1.6; rr(lx-62,ly-13,124,26,13); ctx.stroke();
     txt(f.n,lx,ly,15,'#ffffff','center');
@@ -537,54 +539,54 @@ function drawCombat(){
 }
 function drawMap(){
   stars(); hud();
-  txt('CHOOSE YOUR ORBIT',24,96,36,'#ffe98a');
-  txt(`Orbit ${G.orbit} of 9 — draft toward a 48-card deck, then face the WARDEN`,24,130,19,'#cfd8ff');
+  txt('CHOOSE YOUR ORBIT',24,96,36,'#5e2400');
+  txt(`Orbit ${G.orbit} of 9 — draft toward a 48-card deck, then face the WARDEN`,24,130,19,'#33245e');
   drawOrrery(240,430,190,0.8);
   const icons={fight:'⚔',elite:'☠',shop:'◆',rest:'✚',event:'?',boss:'♛'};
   const names={fight:'FIGHT',elite:'ELITE',shop:'SHOP',rest:'REST',event:'OMEN',boss:'WARDEN'};
   G.map.forEach((row,o)=>{ const x=430+o*56;
-    txt('O'+(o+1),x,176,15,o+1===G.orbit?'#ffd24d':'#9aa7d9','center');
+    txt('O'+(o+1),x,176,15,o+1===G.orbit?'#a96a0a':'#6b5a8f','center');
     row.forEach((node,k)=>{ const y=300+(k-(row.length-1)/2)*150; node.x=x; node.y=y;
       const active=o+1===G.orbit;
-      ctx.strokeStyle=active?'#ffd24d':'rgba(160,170,220,0.4)'; ctx.lineWidth=active?3:1.6;
+      ctx.strokeStyle=active?'#a96a0a':'rgba(109,76,190,0.45)'; ctx.lineWidth=active?3:1.6;
       if(o<8){ const nx=430+(o+1)*56; G.map[o+1].forEach((nn,kk)=>{ const ny=300+(kk-(G.map[o+1].length-1)/2)*150;
         ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(nx,ny); ctx.stroke(); }); }
-      ctx.fillStyle=node.done?'#1d3a2a':active?'#4a2a7a':'#1a1440';
+      ctx.fillStyle=node.done?'#bfe3c8':active?'#e8d5ff':'#fffaf0';
       ctx.beginPath(); ctx.arc(x,y,node.type==='boss'?34:27,0,7); ctx.fill();
       ctx.strokeStyle=node.type==='boss'?'#ff5d7a':active?'#ffd24d':'#8d99c9'; ctx.lineWidth=2.6;
       ctx.beginPath(); ctx.arc(x,y,node.type==='boss'?34:27,0,7); ctx.stroke();
       txt(icons[node.type],x,y-2,26,'#ffffff','center');
-      txt(names[node.type],x,y+44,12,active?'#ffe98a':'#9aa7d9','center'); }); });
-  txt(`Deck ${G.deck.length}/48 · Gold ${G.gold} · HP ${G.hp}/${G.maxhp} · Relics ${G.relics.length}/8`,450,690,20,'#e8e2ff','center');
+      txt(names[node.type],x,y+44,12,active?'#5e2400':'#6b5a8f','center'); }); });
+  txt(`Deck ${G.deck.length}/48 · Gold ${G.gold} · HP ${G.hp}/${G.maxhp} · Relics ${G.relics.length}/8`,450,690,20,'#33245e','center');
   rightPanel(); footer();
 }
 function drawDraft(){
   stars(); hud(); drawOrrery(450,330,240,0.9);
-  txt('ORBIT CLEARED — DRAFT A STAR CARD',450,104,34,'#ffe98a','center');
-  txt(`Deck ${G.deck.length} → ${G.deck.length+1} of 48 · every card rotates its planet`,450,140,19,'#cfd8ff','center');
+  txt('ORBIT CLEARED — DRAFT A STAR CARD',450,104,34,'#5e2400','center');
+  txt(`Deck ${G.deck.length} → ${G.deck.length+1} of 48 · every card rotates its planet`,450,140,19,'#33245e','center');
   G.draft.forEach((c,i)=>drawCard(c,240+i*210,470,190,262,0,i===1));
-  txt('Click a card · S to skip',450,660,17,'#9aa7d9','center');
+  txt('Click a card · S to skip',450,660,17,'#6b5a8f','center');
   rightPanel(); footer();
 }
 function drawShopRestEvent(){
   stars(); hud(); drawOrrery(300,420,210,0.85);
   const titles={shop:'THE BRASS MARKET',rest:'THE QUIET OBSERVATORY',event:'A STRANGE OMEN'};
-  txt(titles[G.mode]||'',560,120,36,'#ffe98a','center');
-  if(G.mode==='shop'){ txt(`Gold ${G.gold} — buy a star card (60) or a relic (120)`,560,160,19,'#cfd8ff','center');
+  txt(titles[G.mode]||'',560,120,36,'#5e2400','center');
+  if(G.mode==='shop'){ txt(`Gold ${G.gold} — buy a star card (60) or a relic (120)`,560,160,19,'#33245e','center');
     G.shop.forEach((c,i)=>drawCard(c,350+i*210,440,190,262,0,false));
-    txt('Click card to buy · ENTER to leave',560,640,17,'#9aa7d9','center'); }
-  else if(G.mode==='rest'){ txt('Heal 18 HP, or forge: +6 Max HP and heal 6',560,170,20,'#cfd8ff','center');
-    txt('[1] REST +18 HP        [2] FORGE +6 MAX HP',560,300,26,'#ffffff','center'); }
-  else { txt('A comet offers a bargain: lose 8 HP, gain a rare relic.',560,170,20,'#cfd8ff','center');
-    txt('[1] ACCEPT THE OMEN        [2] WALK AWAY',560,300,26,'#ffffff','center'); }
+    txt('Click card to buy · ENTER to leave',560,640,17,'#6b5a8f','center'); }
+  else if(G.mode==='rest'){ txt('Heal 18 HP, or forge: +6 Max HP and heal 6',560,170,20,'#33245e','center');
+    txt('[1] REST +18 HP        [2] FORGE +6 MAX HP',560,300,26,'#241a4d','center'); }
+  else { txt('A comet offers a bargain: lose 8 HP, gain a rare relic.',560,170,20,'#33245e','center');
+    txt('[1] ACCEPT THE OMEN        [2] WALK AWAY',560,300,26,'#241a4d','center'); }
   rightPanel(); footer();
 }
 function drawEnd(win){
   stars(); drawOrrery(640,360,320,1.1);
-  txt(win?'THE NINE PLANETS SING':'THE ORRERY STOPS',640,120,52,win?'#4dffd2':'#ff5d7a','center');
+  txt(win?'THE NINE PLANETS SING':'THE ORRERY STOPS',640,120,52,win?'#0b7a5c':'#8f1030','center');
   txt(win?`The Warden shatters. ${G.aligns} alignments forged · deck ${G.deck.length}/48`
-         :`You fell on orbit ${G.orbit}. ${G.aligns} alignments forged · ${G.kills} kills`,640,170,22,'#e8e2ff','center');
-  txt('Press R for a new run',640,680,20,'#9aa7d9','center'); footer();
+         :`You fell on orbit ${G.orbit}. ${G.aligns} alignments forged · ${G.kills} kills`,640,170,22,'#33245e','center');
+  txt('Press R for a new run',640,680,20,'#6b5a8f','center'); footer();
 }
 function draw(){
   if(G.mode==='combat') drawCombat();
